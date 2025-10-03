@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-export const Login = () => {
+export const Login = () => { // Devido ao `onChange` toda vez que uma letra é adicionada ao formulário todo esse código é executado.
 
 	const navigate = useNavigate();
 	const handleClick = () => {
@@ -12,6 +12,21 @@ export const Login = () => {
 	const handleEnter = () => {
 		console.log(email, senha);
 	}
+
+	useEffect(() => { // `useEffect` é um hook, ele serve para esta função ser executada apenas uma vez na inicialização da página.
+		if (window.confirm('Você é homem?')){
+			console.log('Homem');
+		}else{
+			console.log('Mulher')
+		}
+	}, []);
+
+	useEffect(() => { // `useEffect` também pode ser usado para executar toda hora uma função específica.
+		console.log(email); 
+	}, [email]);
+	useEffect(() => { 
+		console.log(senha);
+	}, [senha]);
 
 	return (
 		<div>
