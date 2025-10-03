@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 
 export const Login = () => { // Devido ao `onChange` toda vez que uma letra é adicionada ao formulário todo esse código é executado.
@@ -15,26 +15,28 @@ export const Login = () => { // Devido ao `onChange` toda vez que uma letra é a
 	}, [email, senha]);
 
 	useEffect(() => { // `useEffect` é um hook, ele serve para esta função ser executada apenas uma vez na inicialização da página.
-		if (window.confirm('Você é homem?')){
+		if (window.confirm('Você é homem?')) {
 			console.log('Homem');
-		}else{
+		} else {
 			console.log('Mulher')
 		}
 	}, []);
 
 	useEffect(() => { // `useEffect` também pode ser usado para executar toda hora uma função específica.
 		console.log("Executou 'useEffect'");
-		console.log(email); 
+		console.log(email);
 	}, [email]);
-	useEffect(() => { 
+	useEffect(() => {
 		console.log("Executou 'useEffect'");
 		console.log(senha);
 	}, [senha]);
 
-	const emailLength = useMemo(() => {
+	const emailLength = useMemo(() => { // `useMemo` exemplo. 
 		console.log("Executou o 'useMemo'");
 		return email.length;
 	}, [email.length]);
+
+	const inputPasswordRef = useRef<HTMLInputElement>(null); // `useRef` exemplo. Pega a referência de um elemento HTML.
 
 	return (
 		<div>
@@ -43,13 +45,26 @@ export const Login = () => { // Devido ao `onChange` toda vez que uma letra é a
 			<form>
 				<label>
 					<span>Email </span>
-					<input value={email} onChange={e => setEmail(e.target.value)}></input>
+					<input
+						value={email}
+						onChange={e => setEmail(e.target.value)}
+						onKeyDown={e => e.key === 'Enter' ? inputPasswordRef.current?.focus() : undefined} 
+					/> {/* Usando 'useRef', apertou 'Enter', pula pro input da senha.*/}
 				</label>
 				<label>
 					<span>Senha </span>
-					<input value={senha} onChange={e => setSenha(e.target.value)} type="password" ></input>
+					<input
+						value={senha}
+						onChange={e => setSenha(e.target.value)}
+						type="password"
+						ref={inputPasswordRef} 
+					/> {/*Pegando a referência usando `useRef`.*/}
 				</label>
-				<button type="button" onClick={handleEnter}>Entrar </button> {/*'button' é apenas para evitar submissão, evitar que a página recarregue e assim possamos ver a impressão no console.*/} 
+				<button
+					type="button"
+					onClick={handleEnter}>
+					Entrar 
+				</button> {/*'button' é apenas para evitar submissão, evitar que a página recarregue e assim possamos ver a impressão no console.*/}
 			</form>
 			<button onClick={handleClick}>Voltar</button>
 		</div>
