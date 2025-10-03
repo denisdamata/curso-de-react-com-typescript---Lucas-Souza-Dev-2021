@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 
 export const Login = () => { // Devido ao `onChange` toda vez que uma letra é adicionada ao formulário todo esse código é executado.
@@ -28,9 +28,15 @@ export const Login = () => { // Devido ao `onChange` toda vez que uma letra é a
 		console.log(senha);
 	}, [senha]);
 
+	const emailLength = useMemo(() => {
+		console.log("Executou o 'useMemo'");
+		return email.length;
+	}, [email.length]);
+
 	return (
 		<div>
-			<p>Login</p>
+			<h1>Login</h1>
+			<p>Quantidade de caracteres do email: {emailLength}</p>
 			<form>
 				<label>
 					<span>Email </span>
