@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { InputLogin } from "../dashboard/components/InputLogin";
 
 export const Login = () => { // Devido ao `onChange` toda vez que uma letra é adicionada ao formulário todo esse código é executado.
 
@@ -43,23 +44,35 @@ export const Login = () => { // Devido ao `onChange` toda vez que uma letra é a
 			<h1>Login</h1>
 			<p>Quantidade de caracteres do email: {emailLength}</p>
 			<form>
-				<label>
+				{/* <label>
 					<span>Email </span>
 					<input
 						value={email}
 						onChange={e => setEmail(e.target.value)}
 						onKeyDown={e => e.key === 'Enter' ? inputPasswordRef.current?.focus() : undefined} 
-					/> {/* Usando 'useRef', apertou 'Enter', pula pro input da senha.*/}
-				</label>
-				<label>
+					/> {/* Usando 'useRef', apertou 'Enter', pula pro input da senha.
+				</label> */}
+				<InputLogin 
+					label="Email: "
+					value={email}
+					onChange={newValue => setEmail(newValue)}
+					onPressEnter={() => inputPasswordRef.current?.focus()}
+				/>
+				{/* <label>
 					<span>Senha </span>
 					<input
 						value={senha}
 						onChange={e => setSenha(e.target.value)}
 						type="password"
 						ref={inputPasswordRef} 
-					/> {/*Pegando a referência usando `useRef`.*/}
-				</label>
+					/> {/*Pegando a referência usando `useRef`.
+				</label> */}
+				<InputLogin 
+					label="Senha: "
+					value={senha}
+					type="password"
+					onChange={newValue => setSenha(newValue)}
+				/> {/*Perdeu `ref`, por enquanto, mas abstraiu os dois inputs em uma única componente.*/}
 				<button
 					type="button"
 					onClick={handleEnter}>
