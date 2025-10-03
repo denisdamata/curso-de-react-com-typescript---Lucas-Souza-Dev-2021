@@ -2,12 +2,12 @@
 // import logo from './logo.svg';
 // import './App.css';
 
+import { RoutesComponent } from "./routes";
+
 // function App() { // Função tradicional original do template removida, porque o VS Code não dá sugestão de importação para funções tradicionais.
 export const App = () => { // Função seta.
-return (
-    <div className="App">
-      Hello World!
-    </div>
+return (  
+    <RoutesComponent />
   );
 }
 
