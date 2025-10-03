@@ -6,13 +6,14 @@
 // yarn add -D @types/react-router-dom # React Router DOM pro TypeScript. `-D` é dependência somente para desenvolvimento
 
 import { Route, Routes, BrowserRouter, Navigate } from "react-router-dom";
-import { Dashboard } from "../pages";
+import { Dashboard, Login } from "../pages";
 
 export const RoutesComponent = () => {
 	return (
 		<BrowserRouter>
 			<Routes>
 				<Route path="/pagina-inicial" element={<Dashboard />} />
+				<Route path="/entrar" element={<Login/>}/>
 				<Route path="*" element={<Navigate to="/pagina-inicial" />} />
 			</Routes>
 		</BrowserRouter>
