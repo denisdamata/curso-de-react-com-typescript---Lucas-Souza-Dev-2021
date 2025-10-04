@@ -4,6 +4,7 @@ interface IInputLoginProps {
 	type?: string;
 	onChange: (newValue: string) => void;
 	onPressEnter?: () => void;
+	ref?: React.RefObject<HTMLInputElement | null> // Não funciona mais o `forwardRef`. Dica de comentário do vídeo [1]. 
 }
 
 export const InputLogin: React.FC<IInputLoginProps> = (props) => {
@@ -13,6 +14,7 @@ export const InputLogin: React.FC<IInputLoginProps> = (props) => {
 			<input
 				value={props.value}
 				type={props.type}
+				ref={props.ref}
 				onChange={e => props.onChange(e.target.value)}
 				onKeyDown={e => e.key === 'Enter' ? 
 					props.onPressEnter && props.onPressEnter() : undefined} 
@@ -20,3 +22,5 @@ export const InputLogin: React.FC<IInputLoginProps> = (props) => {
 		</label>
 	);
 }
+
+// [1] https://www.youtube.com/watch?v=RT2_zt7q2_4

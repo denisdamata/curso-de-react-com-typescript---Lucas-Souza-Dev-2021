@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { InputLogin } from "../dashboard/components/InputLogin";
+import { ButtonLogin } from "../dashboard/components/ButtonLogin";
 
 export const Login = () => { // Devido ao `onChange` toda vez que uma letra é adicionada ao formulário todo esse código é executado.
 
@@ -72,12 +73,20 @@ export const Login = () => { // Devido ao `onChange` toda vez que uma letra é a
 					value={senha}
 					type="password"
 					onChange={newValue => setSenha(newValue)}
+					ref={inputPasswordRef}
 				/> {/*Perdeu `ref`, por enquanto, mas abstraiu os dois inputs em uma única componente.*/}
-				<button
+				{/* <button
 					type="button"
 					onClick={handleEnter}>
 					Entrar 
-				</button> {/*'button' é apenas para evitar submissão, evitar que a página recarregue e assim possamos ver a impressão no console.*/}
+				</button> {/*'button' é apenas para evitar submissão, evitar que a página recarregue e assim possamos ver a impressão no console.
+				*/}
+				<ButtonLogin type="button" onClick={handleEnter}>
+					Entrar
+				</ButtonLogin>
+				<ButtonLogin type="button" onClick={handleEnter}>
+					Cadastrar-se
+				</ButtonLogin>
 			</form>
 			<button onClick={handleClick}>Voltar</button>
 		</div>
