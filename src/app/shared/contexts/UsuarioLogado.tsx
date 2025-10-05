@@ -1,4 +1,4 @@
-import { createContext, useCallback } from "react";
+import { createContext, useCallback, useEffect, useState } from "react";
 
 interface IUsuarioLogadoContextData{
 	nomeDeUsuario: string;
@@ -13,13 +13,21 @@ export const UsuarioLogadoContext = createContext<IUsuarioLogadoContextData>({} 
 
 // Componente que encapsula o 'context' para ser compartilhado.
 export const UsuarioLogadoProvider: React.FC<IUsuarioLogadoProviderProps> = ({ children }) => {
-	
+
 	const handleLogout = useCallback(() => {
 		console.log("Executou logout.");
 	}, []);
 	
+	const [nome, setNome] = useState('Lucas'); // Passando um 'useState' no contexto, também. Começa com 'Lucas' e depois de 2 segundos vira João.
+	//setNome('Lucas');
+	useEffect(() => {
+		setTimeout(() => {
+			setNome('João');
+		}, 2000);
+	});
+
 	return(
-		<UsuarioLogadoContext.Provider value={{nomeDeUsuario: "Lucas", logout: handleLogout}}>
+		<UsuarioLogadoContext.Provider value={{nomeDeUsuario: nome, logout: handleLogout}}>
 		{children}	
 		</UsuarioLogadoContext.Provider>
 	);
