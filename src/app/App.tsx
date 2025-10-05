@@ -3,11 +3,14 @@
 // import './App.css';
 
 import { RoutesComponent } from "./routes";
+import { UsuarioLogadoProvider } from "./shared/contexts";
 
 // function App() { // Função tradicional original do template removida, porque o VS Code não dá sugestão de importação para funções tradicionais.
 export const App = () => { // Função seta.
-return (  
-    <RoutesComponent />
+  return (
+    <UsuarioLogadoProvider>
+      <RoutesComponent />
+    </UsuarioLogadoProvider>
   );
 }
 
