@@ -1,11 +1,11 @@
 import { createContext, useCallback, useEffect, useState } from "react";
 
-interface IUsuarioLogadoContextData{
+interface IUsuarioLogadoContextData {
 	nomeDeUsuario: string;
 	logout: () => void;
 }
 
-interface IUsuarioLogadoProviderProps{ // Tem que tipar o 'React.FC' depois do React 18 para usar o 'children'.
+interface IUsuarioLogadoProviderProps { // Tem que tipar o 'React.FC' depois do React 18 para usar o 'children'.
 	children: React.ReactNode;
 }
 
@@ -17,7 +17,7 @@ export const UsuarioLogadoProvider: React.FC<IUsuarioLogadoProviderProps> = ({ c
 	const handleLogout = useCallback(() => {
 		console.log("Executou logout.");
 	}, []);
-	
+
 	const [nome, setNome] = useState('Lucas'); // Passando um 'useState' no contexto, também. Começa com 'Lucas' e depois de 2 segundos vira João.
 	//setNome('Lucas');
 	useEffect(() => {
@@ -26,9 +26,9 @@ export const UsuarioLogadoProvider: React.FC<IUsuarioLogadoProviderProps> = ({ c
 		}, 2000);
 	});
 
-	return(
-		<UsuarioLogadoContext.Provider value={{nomeDeUsuario: nome, logout: handleLogout}}>
-		{children}	
+	return (
+		<UsuarioLogadoContext.Provider value={{ nomeDeUsuario: nome, logout: handleLogout }}>
+			{children}
 		</UsuarioLogadoContext.Provider>
 	);
 }
