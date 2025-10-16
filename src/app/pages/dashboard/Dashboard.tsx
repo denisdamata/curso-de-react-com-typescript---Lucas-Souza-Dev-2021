@@ -1,7 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useUsuarioLogado } from "../../shared/hooks/UseUsuarioLogado";
-import { IListItem } from "../../shared/services/api/tarefas/TarefasService";
+import { IListItem, TarefasService } from "../../shared/services/api/tarefas/TarefasService";
+import { ApiException } from "../../shared/services/api/ApiException";
 
 export const Dashboard = () => {
 	const counterRef = useRef(0); // Simples contador usando `useRef` sem renderização. 
@@ -50,6 +51,17 @@ export const Dashboard = () => {
 			}
 		)
 	}
+
+	// Pegando os dados via API do servidor.
+	useEffect(() => {
+		TarefasService.getAll().then((result) => {
+			if (result instanceof ApiException) {
+				alert(result.message)
+			} else {
+				setLista(result)
+			}
+		})
+	}, []) // Tem que colocar a lista vazia pra rodar só no começo.
 
 	return (
 		<div>
