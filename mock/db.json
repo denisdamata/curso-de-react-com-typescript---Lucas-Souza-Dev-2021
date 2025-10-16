@@ -1,0 +1,6 @@
+{
+  "tarefas": [
+    { "id": "1", "value": "uma tarefa maneira", "isCompleted": false },
+    { "id": "2", "value": "uma tarefa séria", "isCompleted": false }
+  ]
+}

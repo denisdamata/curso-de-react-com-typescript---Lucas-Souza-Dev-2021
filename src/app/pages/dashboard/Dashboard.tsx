@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useUsuarioLogado } from "../../shared/hooks/UseUsuarioLogado";
+import { IListItem } from "../../shared/services/api/tarefas/TarefasService";
 
 export const Dashboard = () => {
 	const counterRef = useRef(0); // Simples contador usando `useRef` sem renderização. 
@@ -13,16 +14,11 @@ export const Dashboard = () => {
 	const { nomeDeUsuario, logout } = useUsuarioLogado();
 
 	// Exemplo de lista com verificação
-	interface IListItem { // Ao invés de apenas uma lista de strings, a nossa lista será de objetos, com um CHECK BOX além da string. 
-		value: string;
-		isSelected: boolean;
-	}
-
 	const [lista, setLista] = useState<IListItem[]>([]);
 
 	const handleInputKeyDown: React.KeyboardEventHandler<HTMLInputElement> = (event) => { // A tipagem desta função é a mesma de `onKeyDown`, que pode ser obtida deixando o cursor do mouse sobre a função. O autor do vídeo usa um `useCallback` aqui, mas por quê? 
 		if (event.key === "Enter") {
-			const newElementLista = { value: event.currentTarget.value, isSelected: false } // Novos objetos são falsos por padrão.
+			const newElementLista = { id: lista.length + 1, value: event.currentTarget.value, isCompleted: false } // Novos objetos são falsos por padrão.
 			event.currentTarget.value = '' // Limpa o INPUT. 
 			if (newElementLista.value.trim().length > 0) {
 				// setLista([...lista, newElementLista]); // Pode fazer um `push` também, se quiser. 
@@ -46,7 +42,7 @@ export const Dashboard = () => {
 				return oldLista.map(
 					(oldListaItem) => {
 						if (oldListaItem.value === listItemValue) {
-							return { ...oldListaItem, isSelected: !oldListaItem.isSelected };
+							return { ...oldListaItem, isCompleted: !oldListaItem.isCompleted };
 						};
 						return oldListaItem;
 					}
@@ -75,10 +71,11 @@ export const Dashboard = () => {
 				<input onKeyDown={handleInputKeyDown} />
 				<ul>
 					{lista.map((listItem) => {
-						return <li key={listItem.value}> {/* O `key` em lista é necessário e deve ser único para cada elemento. Também tem o `index`, mas como cada `value` é único, podemos usar `value` como `key`, neste caso.*/}
+						// return <li key={listItem.value}> {/* O `key` em lista é necessário e deve ser único para cada elemento. Também tem o `index`, mas como cada `value` é único, podemos usar `value` como `key`, neste caso.*/}
+						return <li key={listItem.id}> {/* Como a gente implementou o ID para lidar com o backend, então vamos usar ele, que por definição geral deve ser único*/}
 							<input
 								type="checkbox"
-								checked={listItem.isSelected}
+								checked={listItem.isCompleted}
 								onChange={() => handleListaCheckbox(listItem.value)}
 							/>  {/* `checked` é só para garantir que o visual da checkbox seja basseado no STATE */}
 							{listItem.value}
@@ -86,7 +83,7 @@ export const Dashboard = () => {
 					})
 					}
 				</ul>
-				<p>Itens selecionados: {lista.filter((listItem) => listItem.isSelected).length}</p>
+				<p>Itens selecionados: {lista.filter((listItem) => listItem.isCompleted).length}</p>
 			</div>
 		</div>
 	);
