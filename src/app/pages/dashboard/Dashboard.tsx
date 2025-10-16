@@ -19,6 +19,7 @@ export const Dashboard = () => {
 	}
 
 	const [lista, setLista] = useState<IListItem[]>([]);
+
 	const handleInputKeyDown: React.KeyboardEventHandler<HTMLInputElement> = (event) => { // A tipagem desta função é a mesma de `onKeyDown`, que pode ser obtida deixando o cursor do mouse sobre a função. O autor do vídeo usa um `useCallback` aqui, mas por quê? 
 		if (event.key === "Enter") {
 			const newElementLista = { value: event.currentTarget.value, isSelected: false } // Novos objetos são falsos por padrão.
@@ -37,6 +38,22 @@ export const Dashboard = () => {
 			}
 		}
 	};
+
+	// O click na checkbox precisa ser passado para o STATE para dar efeito, caso contrário o efeito é apenas visual. 
+	const handleListaCheckbox = (listItemValue: string) => {
+		setLista(
+			(oldLista) => {
+				return oldLista.map(
+					(oldListaItem) => {
+						if (oldListaItem.value === listItemValue) {
+							return { ...oldListaItem, isSelected: !oldListaItem.isSelected };
+						};
+						return oldListaItem;
+					}
+				)
+			}
+		)
+	}
 
 	return (
 		<div>
@@ -58,10 +75,18 @@ export const Dashboard = () => {
 				<input onKeyDown={handleInputKeyDown} />
 				<ul>
 					{lista.map((listItem) => {
-						return <li key={listItem.value}>{listItem.value}</li> // O `key` em lista é necessário e deve ser único para cada elemento. Também tem o `index`, mas como cada `value` é único, podemos usar `value` como `key`, neste caso.
+						return <li key={listItem.value}> {/* O `key` em lista é necessário e deve ser único para cada elemento. Também tem o `index`, mas como cada `value` é único, podemos usar `value` como `key`, neste caso.*/}
+							<input
+								type="checkbox"
+								checked={listItem.isSelected}
+								onChange={() => handleListaCheckbox(listItem.value)}
+							/>  {/* `checked` é só para garantir que o visual da checkbox seja basseado no STATE */}
+							{listItem.value}
+						</li>
 					})
 					}
 				</ul>
+				<p>Itens selecionados: {lista.filter((listItem) => listItem.isSelected).length}</p>
 			</div>
 		</div>
 	);
