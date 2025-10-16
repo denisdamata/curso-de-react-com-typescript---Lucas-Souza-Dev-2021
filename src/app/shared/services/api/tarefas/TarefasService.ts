@@ -2,6 +2,7 @@
 
 import { Api } from "../ApiConfig";
 import { ApiException } from "../ApiException";
+import { AxiosInstance } from "axios";
 
 // INTERFACE transferida de `Dashboard.jsx` pra cá para que a Promise de retorno não seja do tipo vazio.
 export interface IListItem {
@@ -11,66 +12,46 @@ export interface IListItem {
   isCompleted: boolean; // Renomeado para lidar com o backend.
 }
 
-const getAll = async (): Promise<IListItem[] | ApiException> => {
-  // Vai retornar uma lista ou erro.
+const apiCall = async <T>(
+  method: "get" | "post" | "put" | "delete",
+  url: string,
+  data?: T | any
+): Promise<T | ApiException> => {
   try {
-    const { data } = await Api().get("/tarefas");
-    return data;
+    const api: AxiosInstance = Api();
+    const response = await api[method](url, data);
+    return response.data;
   } catch (error: any) {
-    return new ApiException( // Uma classe.
-      error.message || "Erro API GET ao consultar todas as tarefas"
+    return new ApiException(
+      error.message || `Erro API ${method.toUpperCase()} na operação`
     );
   }
+};
+
+const getAll = async (): Promise<IListItem[] | ApiException> => {
+  return apiCall<IListItem[]>("get", "/tarefas");
 };
 
 const getById = async (id: number): Promise<IListItem | ApiException> => {
-  try {
-    const { data } = await Api().get(`/tarefas/${id}`);
-    return data;
-  } catch (error: any) {
-    return new ApiException(
-      error.message || "Erro API GET ao consultar uma tarefa"
-    );
-  }
+  return apiCall<IListItem>("get", `/tarefas/${id}`);
 };
 
 const create = async (
-  dataToCreate: Omit<IListItem, "id"> // Não precisa de ID pra criar tarefa, pois ele vai ser gerado.
+  dataToCreate: Omit<IListItem, "id"> // Não precisa de ID pra criar tarefa, pois ele vai ser gerado, contudo, devido a abstração, o retorno precisa ter um ID.
 ): Promise<IListItem | ApiException> => {
-  try {
-    const { data } = await Api().post("/tarefas", dataToCreate);
-    return data;
-  } catch (error: any) {
-    return new ApiException(
-      error.message || "Erro API POST ao criar uma tarefa"
-    );
-  }
+  return apiCall<IListItem>("post", "/tarefas", dataToCreate);
 };
 
 const updateById = async (
   id: string,
-  dataToCreate: IListItem
+  dataToUpdate: IListItem
 ): Promise<IListItem | ApiException> => {
-  try {
-    const { data } = await Api().put(`/tarefas/${id}`, dataToCreate);
-    return data;
-  } catch (error: any) {
-    return new ApiException(
-      error.message || "Erro API PUT ao criar uma tarefa"
-    );
-  }
+  return apiCall<IListItem>("put", `/tarefas/${id}`, dataToUpdate);
 };
 
 const deleteById = async (id: string): Promise<undefined | ApiException> => {
   // Não retorna um `IListItem`.
-  try {
-    await Api().delete(`/tarefas/${id}`);
-    return undefined;
-  } catch (error: any) {
-    return new ApiException(
-      error.message || "Erro API DELETE ao apagar uma tarefa"
-    );
-  }
+  return apiCall<undefined>("delete", `/tarefas/${id}`);
 };
 
 export const TarefasService = {
