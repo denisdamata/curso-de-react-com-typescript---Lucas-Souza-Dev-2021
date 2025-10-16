@@ -13,16 +13,23 @@ export const Dashboard = () => {
 	const { nomeDeUsuario, logout } = useUsuarioLogado();
 
 	// Exemplo de lista com verificação
-	const [lista, setLista] = useState<string[]>(["Item 1", "Banana", "Carlinhos Maia"]);
+	interface IListItem { // Ao invés de apenas uma lista de strings, a nossa lista será de objetos, com um CHECK BOX além da string. 
+		value: string;
+		isSelected: boolean;
+	}
+
+	const [lista, setLista] = useState<IListItem[]>([]);
 	const handleInputKeyDown: React.KeyboardEventHandler<HTMLInputElement> = (event) => { // A tipagem desta função é a mesma de `onKeyDown`, que pode ser obtida deixando o cursor do mouse sobre a função. O autor do vídeo usa um `useCallback` aqui, mas por quê? 
 		if (event.key === "Enter") {
-			const newElementLista = event.currentTarget.value
+			const newElementLista = { value: event.currentTarget.value, isSelected: false } // Novos objetos são falsos por padrão.
 			event.currentTarget.value = '' // Limpa o INPUT. 
-			if (newElementLista.trim().length > 0) {
+			if (newElementLista.value.trim().length > 0) {
 				// setLista([...lista, newElementLista]); // Pode fazer um `push` também, se quiser. 
 				// setLista((oldLista) => { return [...oldLista, newElementLista] }); // `oldLista` é uma variável local que pode ter qualquer nome. O SET do STATE `lista`, por padrão, entende que posse está passando como argumento a lista anterior. Este método, de usar uma função pro SET é uma forma mais segura que permite vários SETs dentro do mesmo bloco. 
-				setLista((oldLista) => { // SET seguro mais verificação de duplicidade. 
-					if (oldLista.includes(newElementLista)) { // Evita elemento duplicado (se for de interesse). 
+				setLista((oldLista) => { // SET seguro mais verificação de duplicidade.
+					// `includes` funciona com lista de strings, mas não com lista de objetos. Neste caso, temos que usar o `some`.  
+					if (oldLista.some((iListItem) => iListItem.value === newElementLista.value)) // Evita elemento duplicado (se for de interesse). `some` é mais complicado que `includes`.
+					{
 						return oldLista; // Não faz nada, mas precisa retornar a lista anterior. 
 					}
 					return [...oldLista, newElementLista];
@@ -50,8 +57,8 @@ export const Dashboard = () => {
 				<p>Exemplo de lista</p>
 				<input onKeyDown={handleInputKeyDown} />
 				<ul>
-					{lista.map((value) => {
-						return <li key={value}>{value}</li> // O `key` em lista é necessário e deve ser único para cada elemento. Também tem o `index`, mas como cada `value` é único, podemos usar `value` como `key`, neste caso.
+					{lista.map((listItem) => {
+						return <li key={listItem.value}>{listItem.value}</li> // O `key` em lista é necessário e deve ser único para cada elemento. Também tem o `index`, mas como cada `value` é único, podemos usar `value` como `key`, neste caso.
 					})
 					}
 				</ul>
