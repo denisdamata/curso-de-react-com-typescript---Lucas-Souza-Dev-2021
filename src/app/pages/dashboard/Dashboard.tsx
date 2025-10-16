@@ -24,14 +24,26 @@ export const Dashboard = () => {
 			if (newElementLista.value.trim().length > 0) {
 				// setLista([...lista, newElementLista]); // Pode fazer um `push` também, se quiser. 
 				// setLista((oldLista) => { return [...oldLista, newElementLista] }); // `oldLista` é uma variável local que pode ter qualquer nome. O SET do STATE `lista`, por padrão, entende que posse está passando como argumento a lista anterior. Este método, de usar uma função pro SET é uma forma mais segura que permite vários SETs dentro do mesmo bloco. 
-				setLista((oldLista) => { // SET seguro mais verificação de duplicidade.
-					// `includes` funciona com lista de strings, mas não com lista de objetos. Neste caso, temos que usar o `some`.  
-					if (oldLista.some((iListItem) => iListItem.value === newElementLista.value)) // Evita elemento duplicado (se for de interesse). `some` é mais complicado que `includes`.
-					{
-						return oldLista; // Não faz nada, mas precisa retornar a lista anterior. 
-					}
-					return [...oldLista, newElementLista];
-				});
+				// setLista((oldLista) => {
+				// 	if (oldLista.some((iListItem) => iListItem.value === newElementLista.value)) {
+				// 		return oldLista; // Não faz nada, mas como você invocou o `setLista`, você precisa retornar algo. 
+				// 	}
+				// 	return [...oldLista, newElementLista];
+				// });
+				// Refatoração: tirada a lógica de verificação de duplicidade pra fora do SET STATE pra facilitar a implementação da interação com o servidor pra acrescentar nova tarefa. 
+				const exists = lista.some((iListItem) => iListItem.value === newElementLista.value); // Evita elemento duplicado (se for de interesse). `some` é mais complicado que `includes`, `includes` funciona com lista de strings, mas não com lista de objetos. Neste caso, temos que usar o `some`.  
+				if (!exists) {
+					// setLista((oldLista) => [...oldLista, newElementLista]); // Sem servidor é só isto, só atualiza o STATE e remove o `TarefasService` abaixo. 
+					TarefasService.create(newElementLista) // Envia
+						.then((result) => { // Resposta, semehante ao `getAll`. 
+							if (result instanceof ApiException) {
+								alert(result.message)
+							} else { // Se deu certo o envio, então atualiza o STATE. 
+								setLista((oldLista) => [...oldLista, newElementLista]); // SET seguro, passa a lista anterior para garantir STATE atualizado. 
+							}
+						})
+
+				}
 			}
 		}
 	};

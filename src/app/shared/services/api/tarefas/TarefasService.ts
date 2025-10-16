@@ -37,7 +37,7 @@ const getById = async (id: number): Promise<IListItem | ApiException> => {
 };
 
 const create = async (
-  dataToCreate: Omit<IListItem, "id"> // Não precisa de ID pra criar tarefa, pois ele vai ser gerado, contudo, devido a abstração, o retorno precisa ter um ID.
+  dataToCreate: IListItem // Não precisa de ID pra criar tarefa, pois ele vai ser gerado, contudo, devido a abstração, o retorno precisa ter um ID.
 ): Promise<IListItem | ApiException> => {
   return apiCall<IListItem>("post", "/tarefas", dataToCreate);
 };
