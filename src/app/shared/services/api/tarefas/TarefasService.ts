@@ -43,13 +43,13 @@ const create = async (
 };
 
 const updateById = async (
-  id: string,
+  id: number,
   dataToUpdate: IListItem
 ): Promise<IListItem | ApiException> => {
   return apiCall<IListItem>("put", `/tarefas/${id}`, dataToUpdate);
 };
 
-const deleteById = async (id: string): Promise<undefined | ApiException> => {
+const deleteById = async (id: number): Promise<undefined | ApiException> => {
   // Não retorna um `IListItem`.
   return apiCall<undefined>("delete", `/tarefas/${id}`);
 };

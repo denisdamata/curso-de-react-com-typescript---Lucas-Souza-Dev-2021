@@ -1,6 +1,19 @@
 {
   "tarefas": [
-    { "id": "1", "value": "uma tarefa maneira", "isCompleted": false },
-    { "id": "2", "value": "uma tarefa séria", "isCompleted": false }
+    {
+      "id": "1",
+      "value": "uma tarefa maneira",
+      "isCompleted": false
+    },
+    {
+      "id": "2",
+      "value": "uma tarefa séria",
+      "isCompleted": true
+    },
+    {
+      "id": "3",
+      "value": "nova tarefa qualquer",
+      "isCompleted": false
+    }
   ]
 }

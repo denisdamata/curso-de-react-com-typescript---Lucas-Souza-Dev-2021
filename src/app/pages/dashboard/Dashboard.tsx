@@ -49,19 +49,34 @@ export const Dashboard = () => {
 	};
 
 	// O click na checkbox precisa ser passado para o STATE para dar efeito, caso contrário o efeito é apenas visual. 
-	const handleListaCheckbox = (listItemValue: string) => {
-		setLista(
-			(oldLista) => {
-				return oldLista.map(
-					(oldListaItem) => {
-						if (oldListaItem.value === listItemValue) {
-							return { ...oldListaItem, isCompleted: !oldListaItem.isCompleted };
-						};
-						return oldListaItem;
-					}
-				)
-			}
-		)
+	const handleListaCheckbox = (listItemId: number) => {
+
+		// Atualizar servidor, só a checkbox. 
+		const tarefaToUpdate = lista.find((itarefa) => { return itarefa.id === listItemId });
+		console.log(tarefaToUpdate);
+		if (!tarefaToUpdate) return; // Os dados do STATE não é o mesmo do banco de dados do servidor, logo, pode acontecer do `tarefaToUpdate` ser `undefined` e a negação dele retorna `true`.
+		TarefasService.updateById(listItemId, {
+			...tarefaToUpdate, isCompleted: !tarefaToUpdate.isCompleted
+		}) // Envia
+			.then((result) => { // Se der certo, retonar o mesmo que foi enviado, uma tarefa atualizada (somente o checkbox).
+				if (result instanceof ApiException) {
+					alert(result.message)
+				} else {
+					setLista(
+						(oldLista) => {
+							return oldLista.map(
+								(oldListaItem) => {
+									if (oldListaItem.id === listItemId) {
+										// return { ...oldListaItem, isCompleted: !oldListaItem.isCompleted }; // Antes de usar o servidor, atualiza o STATE direto.
+										return result;
+									};
+									return oldListaItem;
+								}
+							)
+						}
+					)
+				}
+			})
 	}
 
 	// Pegando os dados via API do servidor.
@@ -100,7 +115,7 @@ export const Dashboard = () => {
 							<input
 								type="checkbox"
 								checked={listItem.isCompleted}
-								onChange={() => handleListaCheckbox(listItem.value)}
+								onChange={() => handleListaCheckbox(listItem.id)}
 							/>  {/* `checked` é só para garantir que o visual da checkbox seja basseado no STATE */}
 							{listItem.value}
 						</li>
