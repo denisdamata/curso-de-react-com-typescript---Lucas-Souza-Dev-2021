@@ -7,7 +7,7 @@ import { AxiosInstance } from "axios";
 // INTERFACE transferida de `Dashboard.jsx` pra cá para que a Promise de retorno não seja do tipo vazio.
 export interface IListItem {
   // Ao invés de apenas uma lista de strings, a nossa lista será de objetos, com um CHECK BOX além da string.
-  id: number;
+  id: string;
   value: string;
   isCompleted: boolean; // Renomeado para lidar com o backend.
 }
@@ -32,7 +32,7 @@ const getAll = async (): Promise<IListItem[] | ApiException> => {
   return apiCall<IListItem[]>("get", "/tarefas");
 };
 
-const getById = async (id: number): Promise<IListItem | ApiException> => {
+const getById = async (id: string): Promise<IListItem | ApiException> => {
   return apiCall<IListItem>("get", `/tarefas/${id}`);
 };
 
@@ -43,13 +43,13 @@ const create = async (
 };
 
 const updateById = async (
-  id: number,
+  id: string,
   dataToUpdate: IListItem
 ): Promise<IListItem | ApiException> => {
   return apiCall<IListItem>("put", `/tarefas/${id}`, dataToUpdate);
 };
 
-const deleteById = async (id: number): Promise<undefined | ApiException> => {
+const deleteById = async (id: string): Promise<undefined | ApiException> => {
   // Não retorna um `IListItem`.
   return apiCall<undefined>("delete", `/tarefas/${id}`);
 };

@@ -17,9 +17,16 @@ export const Dashboard = () => {
 	// Exemplo de lista com verificação
 	const [lista, setLista] = useState<IListItem[]>([]);
 
+	// Pega o maior ID de STATE e acrescenta 1 pra formar o próximo ID.
+	const getNextId = () => {
+		if (lista.length === 0) { return "1" } // Bug: verifica se a lista não está vazia
+		const maxId = Math.max(...lista.map(item => parseInt(item.id, 10)));
+		return (maxId + 1).toString();
+	};
+
 	const handleInputKeyDown: React.KeyboardEventHandler<HTMLInputElement> = (event) => { // A tipagem desta função é a mesma de `onKeyDown`, que pode ser obtida deixando o cursor do mouse sobre a função. O autor do vídeo usa um `useCallback` aqui, mas por quê? 
 		if (event.key === "Enter") {
-			const newElementLista = { id: lista.length + 1, value: event.currentTarget.value, isCompleted: false } // Novos objetos são falsos por padrão.
+			const newElementLista = { id: getNextId(), value: event.currentTarget.value, isCompleted: false } // Novos objetos são falsos por padrão.
 			event.currentTarget.value = '' // Limpa o INPUT. 
 			if (newElementLista.value.trim().length > 0) {
 				// setLista([...lista, newElementLista]); // Pode fazer um `push` também, se quiser. 
@@ -49,11 +56,10 @@ export const Dashboard = () => {
 	};
 
 	// O click na checkbox precisa ser passado para o STATE para dar efeito, caso contrário o efeito é apenas visual. 
-	const handleListaCheckbox = (listItemId: number) => {
+	const handleListaCheckbox = (listItemId: string) => {
 
 		// Atualizar servidor, só a checkbox. 
 		const tarefaToUpdate = lista.find((itarefa) => { return itarefa.id === listItemId });
-		console.log(tarefaToUpdate);
 		if (!tarefaToUpdate) return; // Os dados do STATE não é o mesmo do banco de dados do servidor, logo, pode acontecer do `tarefaToUpdate` ser `undefined` e a negação dele retorna `true`.
 		TarefasService.updateById(listItemId, {
 			...tarefaToUpdate, isCompleted: !tarefaToUpdate.isCompleted
@@ -90,6 +96,25 @@ export const Dashboard = () => {
 		})
 	}, []) // Tem que colocar a lista vazia pra rodar só no começo.
 
+	// Deletar no servidor é parecido com atualizar e mais simples.
+	const handleDeleteClick = (listItemId: string) => {
+
+		TarefasService.deleteById(listItemId) // Envia
+			.then((result) => { // Se der certo, retonar `undefined`.
+				if (result instanceof ApiException) {
+					alert(result.message)
+				} else {
+					setLista(
+						(oldLista) => {
+							return oldLista.filter( // `filter` retorna tudo que for `true` e somente.
+								oldListaItem => oldListaItem.id !== listItemId
+							)
+						}
+					)
+				}
+			})
+	}
+
 	return (
 		<div>
 			<h1>Dashboard</h1>
@@ -118,6 +143,7 @@ export const Dashboard = () => {
 								onChange={() => handleListaCheckbox(listItem.id)}
 							/>  {/* `checked` é só para garantir que o visual da checkbox seja basseado no STATE */}
 							{listItem.value}
+							<button onClick={() => handleDeleteClick(listItem.id)}>Apagar</button>
 						</li>
 					})
 					}
